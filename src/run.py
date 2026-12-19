@@ -74,6 +74,7 @@ def main():
     hand, mel, clap, ok = features(df, dev)
     df["readable"] = ok
     text_emb = models.Clap(dev).text_embed([PROMPT.format(NAMES[g]) for g in GENRES])
+    torch.cuda.empty_cache()                      # CLAP is no longer needed on the GPU
     if SMOKE:
         keep = df.groupby(["filtered_split", "genre"]).head(3).index
         df.loc[~df.index.isin(keep), "filtered_split"] = np.nan
