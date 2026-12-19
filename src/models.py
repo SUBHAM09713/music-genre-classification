@@ -153,7 +153,7 @@ class Clap:
                 n = int(48000 * window)
                 parts = [w[i:i + n] for i in range(0, len(w) - n + 1, n)] or [w]
                 inp = self.p(audio=parts, sampling_rate=48000, return_tensors="pt").to(self.device)
-                e = self.m.get_audio_features(**inp)
+                e = _embeds(self.m.get_audio_features(**inp))
                 e = torch.nn.functional.normalize(e, dim=-1).mean(0)
                 out.append(torch.nn.functional.normalize(e, dim=-1).cpu().numpy())
         return np.stack(out)
@@ -162,5 +162,11 @@ class Clap:
         import torch
         with torch.no_grad():
             inp = self.p(text=texts, return_tensors="pt", padding=True).to(self.device)
-            e = self.m.get_text_features(**inp)
+            e = _embeds(self.m.get_text_features(**inp))
             return torch.nn.functional.normalize(e, dim=-1).cpu().numpy()
+
+
+def _embeds(out):
+    """transformers 4 returns the projected embedding tensor; transformers 5 returns an output
+    object whose pooler_output is that same projected embedding."""
+    return out if hasattr(out, "norm") else out.pooler_output
