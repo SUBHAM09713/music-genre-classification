@@ -58,10 +58,11 @@ def index() -> pd.DataFrame:
     return df
 
 
-def random_split(df: pd.DataFrame, sizes=(443, 197, 290), seed=0):
-    """Same clips and sizes as the filtered split, assigned at random (stratified by genre)."""
+def random_split(df: pd.DataFrame, seed=0):
+    """Same clips and part sizes as the filtered split, assigned at random (stratified by genre)."""
     from sklearn.model_selection import train_test_split
     d = df[df.filtered_split.notna()]
+    sizes = [int((d.filtered_split == s).sum()) for s in ["train", "valid", "test"]]
     tr, rest = train_test_split(d.index, train_size=sizes[0], stratify=d.label, random_state=seed)
     va, te = train_test_split(rest, train_size=sizes[1], stratify=d.label[rest], random_state=seed)
     s = pd.Series(np.nan, index=df.index, dtype=object)
