@@ -46,7 +46,9 @@ def read_split(name: str):
 
 
 def index() -> pd.DataFrame:
-    files = {clip_id(str(f)): str(f) for f in download().rglob("*") if f.suffix in (".au", ".wav")}
+    # the archive was made on a Mac: skip its hidden "._name" metadata files
+    files = {clip_id(str(f)): str(f) for f in download().rglob("*")
+             if f.suffix in (".au", ".wav") and not f.name.startswith(".")}
     rows = [{"id": k, "path": v, "genre": k.split(".")[0], "label": GENRES.index(k.split(".")[0])}
             for k, v in sorted(files.items())]
     df = pd.DataFrame(rows)
