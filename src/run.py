@@ -73,6 +73,7 @@ def main():
     df = index()
     hand, mel, clap, ok = features(df, dev)
     df["readable"] = ok
+    df.loc[~df.readable, "filtered_split"] = np.nan   # jazz.00054 is corrupt: keep it out of every part
     text_emb = models.Clap(dev).text_embed([PROMPT.format(NAMES[g]) for g in GENRES])
     torch.cuda.empty_cache()                      # CLAP is no longer needed on the GPU
     if SMOKE:
@@ -81,7 +82,7 @@ def main():
 
     out = {"clips": len(df), "unreadable": [df.id[i] for i in range(len(df)) if not ok[i]],
            "filtered_split_sizes": df.filtered_split.value_counts().to_dict(),
-           "excluded_by_filter": int(df.filtered_split.isna().sum())}
+           "not_used": int(df.filtered_split.isna().sum())}
     out["artist_filtered"], pred, te = evaluate(df.filtered_split.to_numpy(), df, hand, mel, clap, text_emb, dev)
     print("filtered", {k: v["test_acc"] for k, v in out["artist_filtered"].items()}, flush=True)
 
