@@ -152,7 +152,7 @@ class Clap:
             for w in waves_48k:
                 n = int(48000 * window)
                 parts = [w[i:i + n] for i in range(0, len(w) - n + 1, n)] or [w]
-                inp = self.p(audios=parts, sampling_rate=48000, return_tensors="pt").to(self.device)
+                inp = self.p(audio=parts, sampling_rate=48000, return_tensors="pt").to(self.device)
                 e = self.m.get_audio_features(**inp)
                 e = torch.nn.functional.normalize(e, dim=-1).mean(0)
                 out.append(torch.nn.functional.normalize(e, dim=-1).cpu().numpy())
