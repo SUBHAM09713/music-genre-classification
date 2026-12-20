@@ -12,7 +12,7 @@ same recording, lands in both training and test. So every model here is scored o
 inflates the numbers.
 
 **Result:** on the artist-filtered test set, a linear classifier on pretrained CLAP embeddings
-reaches **78%**. A CNN trained from scratch gets about 65%, hand-made features 60%, and CLAP
+reaches **78%**. A CNN trained from scratch gets about 65% (63–69% across three training runs), hand-made features 60%, and CLAP
 zero-shot (no training at all) 57%. On random splits of the same clips, the trained models gain
 7–20 points. The CNN gains most, rising to 85%, about as high as the CLAP classifier.
 
@@ -54,19 +54,19 @@ Test accuracy (10 genres, chance = 10%):
 | model | artist-filtered split | random split, same clips (mean, min–max) | gain from leakage |
 |---|---|---|---|
 | hand-made features + SVM | 60.3% | 73.9% (72.1–76.6, 5 splits) | +13.6 |
-| CNN from scratch | 64.8%* | 84.7% (84.5–85.2, 3 splits) | **+19.9** |
+| CNN from scratch | 65.4%* | 84.7% (84.5–85.2, 3 splits) | **+19.3** |
 | CLAP zero-shot | 57.2% | 53.4% (49.3–55.9, 5 splits) | −3.8 |
 | **CLAP embeddings + logistic regression** | **78.3%** | 85.2% (80.7–86.9, 5 splits) | +6.9 |
 
-\*The CNN is the least stable model. Two runs that differed only by removing one silent
-(corrupt) clip from 443 training clips scored 70.0% and 64.8%. Treat its number as roughly
-±5 points. `src/cnn_seeds.py` measures the spread over three seeds.
+\*Mean of three training runs (seeds 0, 1, 2: 63.4%, 63.8%, 69.0%; `results/cnn_seeds.json`).
+The CNN is the least stable model: identical settings, different random starts, a 5.5-point spread.
+The other models are deterministic.
 
 What this shows:
 
 - **Random splits flatter models that can memorise.** The CNN learns the sound of particular
   recordings and artists. When those are on both sides of the split it nearly matches CLAP; when
-  they aren't, it falls ~14 points behind. The same pattern shows up in the
+  they aren't, it falls ~13 points behind. The same pattern shows up in the
   [speech emotion project](https://github.com/SUBHAM09713/speech-emotion-recognition).
 - **Zero-shot is the control.** CLAP zero-shot trains on nothing, so it has nothing to leak. Its
   score doesn't rise on random splits; it's 4 points lower, which is within the spread between test

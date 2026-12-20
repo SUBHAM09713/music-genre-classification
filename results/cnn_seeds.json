@@ -1,0 +1,25 @@
+{
+  "runs": [
+    {
+      "seed": 0,
+      "best_epoch": 24,
+      "valid_acc": 0.6599,
+      "test_acc": 0.6345
+    },
+    {
+      "seed": 1,
+      "best_epoch": 40,
+      "valid_acc": 0.6904,
+      "test_acc": 0.6379
+    },
+    {
+      "seed": 2,
+      "best_epoch": 54,
+      "valid_acc": 0.6599,
+      "test_acc": 0.6897
+    }
+  ],
+  "test_acc_mean": 0.654,
+  "test_acc_min": 0.6345,
+  "test_acc_max": 0.6897
+}
